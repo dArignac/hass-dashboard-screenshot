@@ -121,31 +121,62 @@ export class DashboardBrowser {
 
     await this.cleanup();
 
+    const launchArgs = [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      '--disable-dev-shm-usage',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+    ];
+
+    if (this.config.disableCache) {
+      launchArgs.push('--disable-http-cache');
+    }
+
     this.browser = await chromium.launch({
       headless: true,
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--no-first-run',
-        '--no-default-browser-check',
-      ],
+      args: launchArgs,
     });
 
-    this.context = await this.browser.newContext({
+    const contextOptions: Parameters<Browser['newContext']>[0] = {
       viewport: {
         width: this.config.viewportWidth,
         height: this.config.viewportHeight,
       },
       deviceScaleFactor: 1,
-    });
+    };
+
+    if (this.config.disableCache) {
+      contextOptions.serviceWorkers = 'block';
+      contextOptions.extraHTTPHeaders = {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      };
+    }
+
+    this.context = await this.browser.newContext(contextOptions);
+
+    if (this.config.disableCache) {
+      await this.context.route('**/*', (route) => route.continue());
+    }
 
     const tokens = buildHassTokens(this.config.haUrl, this.config.haToken);
     const authScript = createAuthInitScript(tokens);
     await this.context.addInitScript(authScript);
 
     this.page = await this.context.newPage();
+
+    if (this.config.disableCache && typeof this.context.newCDPSession === 'function') {
+      try {
+        const session = await this.context.newCDPSession(this.page);
+        await session.send('Network.enable');
+        await session.send('Network.setCacheDisabled', { cacheDisabled: true });
+      } catch {
+        // Fallback gracefully if CDP session is unsupported
+      }
+    }
+
     return this.page;
   }
 

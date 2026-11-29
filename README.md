@@ -42,6 +42,7 @@ All configuration is provided via environment variables:
 | `PORT` | HTTP port to listen on inside container | No | `8080` |
 | `HOST` | HTTP host interface to bind to | No | `0.0.0.0` |
 | `HIDE_HEADER_AND_SIDEBAR` | Whether to inject CSS to hide HA top navigation bar and sidebar | No | `true` |
+| `DISABLE_CACHE` | Whether to bypass browser and HTTP caching during captures (useful for custom panels) | No | `false` |
 | `IMAGE_FORMAT` | Output format (`png` or `jpeg`) | No | `png` |
 
 ---

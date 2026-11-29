@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-11-29
+
+### Added
+- Added `DISABLE_CACHE` environment variable option (default `false`) to bypass browser and HTTP caching during captures (#17).
+- Integrated multi-layer cache disabling in `DashboardBrowser` via Chromium launch flag (`--disable-http-cache`), context service worker blocking (`serviceWorkers: 'block'`), request header cache-control overrides (`extraHTTPHeaders`), Playwright route interception (`context.route`), and Chrome DevTools Protocol session (`Network.setCacheDisabled`).
+- Added unit tests in `tests/config.test.ts` and `tests/browser.test.ts` covering `DISABLE_CACHE` parsing and browser cache-disabling behavior.
+- Documented `DISABLE_CACHE` across `README.md`, `.env.example`, and `docker-compose.yml.example`.
+
 ## [0.4.0] - 2026-11-26
 
 ### Changed

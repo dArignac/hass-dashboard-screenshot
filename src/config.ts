@@ -1,15 +1,19 @@
 import { z } from 'zod';
 
-const booleanPreprocessor = z.preprocess((val) => {
-  if (val === undefined || val === '') return undefined;
-  if (typeof val === 'boolean') return val;
-  if (typeof val === 'string') {
-    const lower = val.trim().toLowerCase();
-    if (lower === 'true' || lower === '1' || lower === 'yes') return true;
-    if (lower === 'false' || lower === '0' || lower === 'no') return false;
-  }
-  return val;
-}, z.boolean().default(true));
+const createBooleanPreprocessor = (defaultValue: boolean) =>
+  z.preprocess((val) => {
+    if (val === undefined || val === '') return undefined;
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'string') {
+      const lower = val.trim().toLowerCase();
+      if (lower === 'true' || lower === '1' || lower === 'yes') return true;
+      if (lower === 'false' || lower === '0' || lower === 'no') return false;
+    }
+    return val;
+  }, z.boolean().default(defaultValue));
+
+const booleanTruePreprocessor = createBooleanPreprocessor(true);
+const booleanFalsePreprocessor = createBooleanPreprocessor(false);
 
 export const ConfigSchema = z.object({
   haUrl: z.string({ error: 'HA_URL is required' })
@@ -24,7 +28,8 @@ export const ConfigSchema = z.object({
   renderDelaySeconds: z.coerce.number().int().min(0).default(3),
   port: z.coerce.number().int().positive().default(8080),
   host: z.string().default('0.0.0.0'),
-  hideHeaderAndSidebar: booleanPreprocessor,
+  hideHeaderAndSidebar: booleanTruePreprocessor,
+  disableCache: booleanFalsePreprocessor,
   imageFormat: z.enum(['png', 'jpeg']).default('png'),
 });
 
@@ -41,6 +46,7 @@ const ENV_KEY_MAP: Record<string, string> = {
   port: 'PORT',
   host: 'HOST',
   hideHeaderAndSidebar: 'HIDE_HEADER_AND_SIDEBAR',
+  disableCache: 'DISABLE_CACHE',
   imageFormat: 'IMAGE_FORMAT',
 };
 
@@ -56,6 +62,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: env.PORT,
     host: env.HOST,
     hideHeaderAndSidebar: env.HIDE_HEADER_AND_SIDEBAR,
+    disableCache: env.DISABLE_CACHE,
     imageFormat: env.IMAGE_FORMAT,
   };
 

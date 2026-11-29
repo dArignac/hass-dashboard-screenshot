@@ -16,6 +16,7 @@ services:
       - PORT=8080
       - HOST=0.0.0.0
       - HIDE_HEADER_AND_SIDEBAR=true
+      - DISABLE_CACHE=false
       - IMAGE_FORMAT=png
     # Alternatively, load from a .env file:
     # env_file:

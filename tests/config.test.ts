@@ -18,6 +18,7 @@ describe('Config Module', () => {
     expect(config.port).toBe(8080);
     expect(config.host).toBe('0.0.0.0');
     expect(config.hideHeaderAndSidebar).toBe(true);
+    expect(config.disableCache).toBe(false);
     expect(config.imageFormat).toBe('png');
   });
 
@@ -44,6 +45,7 @@ describe('Config Module', () => {
       PORT: '9000',
       HOST: '127.0.0.1',
       HIDE_HEADER_AND_SIDEBAR: 'false',
+      DISABLE_CACHE: 'true',
       IMAGE_FORMAT: 'jpeg',
     });
 
@@ -56,6 +58,7 @@ describe('Config Module', () => {
     expect(config.port).toBe(9000);
     expect(config.host).toBe('127.0.0.1');
     expect(config.hideHeaderAndSidebar).toBe(false);
+    expect(config.disableCache).toBe(true);
     expect(config.imageFormat).toBe('jpeg');
   });
 
@@ -64,6 +67,11 @@ describe('Config Module', () => {
     expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', HIDE_HEADER_AND_SIDEBAR: 'no' }).hideHeaderAndSidebar).toBe(false);
     expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', HIDE_HEADER_AND_SIDEBAR: '1' }).hideHeaderAndSidebar).toBe(true);
     expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', HIDE_HEADER_AND_SIDEBAR: 'yes' }).hideHeaderAndSidebar).toBe(true);
+    expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', DISABLE_CACHE: '1' }).disableCache).toBe(true);
+    expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', DISABLE_CACHE: 'yes' }).disableCache).toBe(true);
+    expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', DISABLE_CACHE: '0' }).disableCache).toBe(false);
+    expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', DISABLE_CACHE: 'no' }).disableCache).toBe(false);
+    expect(loadConfig({ HA_URL: 'http://ha.local:8123', HA_TOKEN: 't', DISABLE_CACHE: 'false' }).disableCache).toBe(false);
   });
 
   it('throws an error if HA_URL is missing or invalid', () => {
